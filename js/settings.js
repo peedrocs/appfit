@@ -70,7 +70,19 @@ export async function view(container) {
 
     h('h2', {}, 'Zona de perigo'),
     h('button', { class: 'btn danger block', type: 'button', onClick: wipe }, 'Apagar todos os dados'),
-    h('p', { class: 'muted small center', style: 'margin-top:20px' }, 'AppFit · v1'));
+    versionLabel());
+}
+
+// Mostra a versão realmente instalada (nome do cache do service worker, ex.: appfit-v5 → v5).
+function versionLabel() {
+  const el = h('p', { class: 'muted small center', style: 'margin-top:20px' }, 'AppFit');
+  if ('caches' in window) {
+    caches.keys().then((keys) => {
+      const v = keys.map((k) => /^appfit-(v\d+)$/.exec(k)?.[1]).filter(Boolean).sort((a, b) => b.slice(1) - a.slice(1))[0];
+      if (v) el.textContent = `AppFit · ${v}`;
+    }).catch(() => {});
+  }
+  return el;
 }
 
 function themeControl() {

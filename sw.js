@@ -1,7 +1,7 @@
 // Service worker: guarda os arquivos do app em cache para funcionar offline.
 // Estratégia "stale-while-revalidate": responde do cache e atualiza em segundo plano.
 // Ao mudar arquivos, aumente a versão abaixo para forçar a atualização.
-const CACHE = 'appfit-v4';
+const CACHE = 'appfit-v5';
 const ASSETS = [
   './',
   './index.html',

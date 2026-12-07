@@ -71,7 +71,20 @@ async function init() {
   window.addEventListener('appfit:refresh', route);
   route();
   if ('serviceWorker' in navigator && location.protocol !== 'file:') {
-    navigator.serviceWorker.register('./sw.js').catch(() => {});
+    // Se já havia uma versão instalada, recarrega quando a nova assumir (os dados ficam no IndexedDB).
+    const hadController = !!navigator.serviceWorker.controller;
+    let reloading = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController || reloading) return;
+      reloading = true;
+      location.reload();
+    });
+    navigator.serviceWorker.register('./sw.js').then((reg) => {
+      // No iPhone o app costuma voltar da memória sem recarregar: procura atualização ao voltar para a tela.
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') reg.update().catch(() => {});
+      });
+    }).catch(() => {});
   }
 }
 
