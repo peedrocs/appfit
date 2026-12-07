@@ -17,6 +17,10 @@ export async function view(container) {
   container.append(
     pageHead('Ajustes'),
     h('div', { class: 'card' },
+      h('label', { class: 'field' }, h('span', {}, 'Aparência')),
+      themeControl(),
+      h('p', { class: 'muted small' }, 'Automático segue o modo claro/escuro do iPhone.')),
+    h('div', { class: 'card' },
       field('Descanso padrão entre séries (segundos)', h('input', {
         type: 'text', inputmode: 'numeric', value: settings.defaultRest,
         onChange: async (e) => {
@@ -45,6 +49,20 @@ export async function view(container) {
     h('h2', {}, 'Zona de perigo'),
     h('button', { class: 'btn danger block', type: 'button', onClick: wipe }, 'Apagar todos os dados'),
     h('p', { class: 'muted small center', style: 'margin-top:20px' }, 'AppFit · v1'));
+}
+
+function themeControl() {
+  const options = [['auto', 'Automático'], ['light', 'Claro'], ['dark', 'Escuro']];
+  const seg = h('div', { class: 'seg', style: 'margin-bottom:6px' });
+  const render = () => {
+    const current = window.appTheme.get();
+    seg.replaceChildren(...options.map(([value, label]) => h('button', {
+      type: 'button', class: value === current ? 'on' : '',
+      onClick: () => { window.appTheme.set(value); render(); },
+    }, label)));
+  };
+  render();
+  return seg;
 }
 
 async function exportData() {
