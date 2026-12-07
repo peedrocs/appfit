@@ -1,6 +1,7 @@
 // Ajustes: descanso padrão, backup (exportar/importar), apagar dados, instalação.
 import { db, DATA_STORES, getSettings, saveSettings, seedIfNeeded } from './db.js';
-import { h, pageHead, field, toast, refresh, fmtNum } from './ui.js';
+import { h, pageHead, field, toast, refresh, fmtNum, parseNum } from './ui.js';
+import { SHORTCUT_NAME } from './health.js';
 
 export async function view(container) {
   const settings = await getSettings();
@@ -25,10 +26,31 @@ export async function view(container) {
         type: 'text', inputmode: 'numeric', value: settings.defaultRest,
         onChange: async (e) => {
           const n = parseInt(e.target.value, 10);
-          if (Number.isFinite(n) && n >= 0) { await saveSettings({ ...settings, defaultRest: n }); toast('Salvo'); }
+          if (Number.isFinite(n) && n >= 0) { settings.defaultRest = n; await saveSettings(settings); toast('Salvo'); }
         },
       })),
       h('p', { class: 'muted small' }, 'Usado ao adicionar exercícios novos. Cada exercício da rotina pode ter o seu próprio tempo.')),
+
+    h('h2', {}, 'Apple Saúde'),
+    h('div', { class: 'card' },
+      h('p', { class: 'muted small', style: 'margin-top:0' }, 'No Histórico, toque em "❤️ Enviar para o Saúde" num treino ou corrida. O AppFit abre o atalho abaixo, que grava o treino no Saúde, e ele aparece no app Fitness.'),
+      field('Peso corporal (kg), usado para estimar as calorias', h('input', {
+        type: 'text', inputmode: 'decimal', placeholder: 'Ex.: 75', value: settings.bodyWeight ? String(settings.bodyWeight).replace('.', ',') : '',
+        onChange: async (e) => {
+          const n = parseNum(e.target.value);
+          if (n == null || n > 0) { await saveSettings({ ...settings, bodyWeight: n ?? null }); settings.bodyWeight = n ?? null; toast('Salvo'); }
+        },
+      })),
+      h('details', {},
+        h('summary', { class: 'small', style: 'cursor:pointer;font-weight:600' }, `Como criar o atalho "${SHORTCUT_NAME}" (uma vez só)`),
+        h('ol', { class: 'small', style: 'padding-left:18px;margin:10px 0 0' },
+          h('li', {}, `No app Atalhos, toque em + e dê ao atalho o nome exato "${SHORTCUT_NAME}".`),
+          h('li', {}, 'Adicione "Obter Dicionário da Entrada" (Get Dictionary from Input), usando a Entrada do Atalho.'),
+          h('li', {}, 'Adicione "Obter Valor do Dicionário" para cada chave: tipo, inicio, duracao_min, distancia_km e calorias.'),
+          h('li', {}, 'Adicione "Se": o valor de tipo é "musculacao".'),
+          h('li', {}, 'Dentro do "Se", adicione "Registrar Treino" (Log Workout) do tipo Treino de Força Tradicional. Use inicio como data, duracao_min como duração (em minutos) e calorias como energia ativa.'),
+          h('li', {}, 'Em "Senão", adicione "Registrar Treino" do tipo Corrida, com os mesmos campos e mais distancia_km como distância (em km).'),
+          h('li', {}, 'Na primeira vez, permita o acesso ao Saúde e a abertura do Atalhos pelo AppFit.')))),
 
     h('h2', {}, 'Backup'),
     h('div', { class: 'card stack' },

@@ -3,6 +3,7 @@ import { db } from './db.js';
 import { h, go, pageHead, empty, seg, refresh, fmtClock, fmtNum, fmtPace, fmtDate } from './ui.js';
 import { lineChart, sparkline } from './chart.js';
 import { phaseKind } from './run/model.js';
+import { healthButton } from './health.js';
 
 export async function view(container, tab = 'gym') {
   container.append(
@@ -30,10 +31,12 @@ async function workoutsList(container) {
       h('ul', { class: 'detail-list' }, w.entries.map((e) => h('li', {},
         h('b', {}, e.name),
         e.sets.map((s) => `${fmtNum(s.weight)} kg × ${s.reps}`).join('  ·  ')))),
-      h('button', { class: 'btn danger small', type: 'button', style: 'margin-top:10px', onClick: async () => {
-        if (!confirm('Excluir este treino do histórico?')) return;
-        await db.del('workouts', w.id); refresh();
-      } }, 'Excluir')));
+      h('div', { class: 'row wrap' },
+        healthButton('workouts', w),
+        h('button', { class: 'btn danger small', type: 'button', style: 'margin-top:10px', onClick: async () => {
+          if (!confirm('Excluir este treino do histórico?')) return;
+          await db.del('workouts', w.id); refresh();
+        } }, 'Excluir'))));
   }
 }
 
@@ -57,10 +60,12 @@ async function runsList(container) {
           Object.entries(tm.speeds || {}).map(([l, v]) => `${l}: ${fmtNum(v)} km/h`).join('  ·  ')
           + (tm.inclinePct != null ? `  ·  Inclinação ${fmtNum(tm.inclinePct)}%` : '')) : null,
         r.notes ? h('li', {}, h('b', {}, 'Observações'), r.notes) : null),
-      h('button', { class: 'btn danger small', type: 'button', style: 'margin-top:10px', onClick: async () => {
-        if (!confirm('Excluir esta corrida do histórico?')) return;
-        await db.del('runs', r.id); refresh();
-      } }, 'Excluir')));
+      h('div', { class: 'row wrap' },
+        healthButton('runs', r),
+        h('button', { class: 'btn danger small', type: 'button', style: 'margin-top:10px', onClick: async () => {
+          if (!confirm('Excluir esta corrida do histórico?')) return;
+          await db.del('runs', r.id); refresh();
+        } }, 'Excluir'))));
   }
 }
 
